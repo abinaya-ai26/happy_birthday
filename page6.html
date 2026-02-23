@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday! 🎉</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{font-family:'Nunito',sans-serif;background:#06000f;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;cursor:none;position:relative}
+
+/* CURSOR */
+#cur{position:fixed;pointer-events:none;z-index:9999;font-size:24px;transform:translate(-50%,-50%);filter:drop-shadow(0 0 12px #ff6bae);transition:transform .1s}
+#cur.spark{transform:translate(-50%,-50%) scale(2)}
+.trail{position:fixed;pointer-events:none;z-index:9998;font-size:14px;animation:tr .8s forwards}
+@keyframes tr{to{opacity:0;transform:translateY(-35px) scale(.1)}}
+
+/* FIREWORKS CANVAS */
+#fw{position:fixed;inset:0;pointer-events:none;z-index:1}
+
+/* BG GLOW */
+.glow{position:fixed;border-radius:50%;pointer-events:none;filter:blur(100px);animation:glw var(--d) ease-in-out infinite alternate;z-index:0}
+@keyframes glw{from{transform:scale(1) translate(0,0);opacity:.3}to{transform:scale(1.3) translate(var(--tx),var(--ty));opacity:.6}}
+
+/* STEPS */
+.steps{display:flex;gap:.8rem;position:relative;z-index:10;margin-bottom:2rem}
+.step-dot{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.2)}
+.step-dot.done{background:#ff6bae;box-shadow:0 0 10px #ff6bae}
+.step-dot.active{background:#fff;box-shadow:0 0 16px #fff;transform:scale(1.4)}
+
+/* HERO */
+.hero{position:relative;z-index:10;text-align:center;padding:0 1.5rem;max-width:700px;width:100%}
+
+.crown{font-size:clamp(4rem,12vw,7rem);animation:crownBounce 2s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(255,215,0,.8));line-height:1;margin-bottom:.5rem}
+@keyframes crownBounce{0%,100%{transform:translateY(0) rotate(-5deg) scale(1)}50%{transform:translateY(-18px) rotate(5deg) scale(1.05)}}
+
+.main-title{
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(3rem,11vw,6.5rem);
+  line-height:1.05;
+  background:linear-gradient(90deg,#FFD700,#FF6BAE,#C96BFF,#00CFFF,#FFD700);
+  background-size:300% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:shimmer 3s linear infinite, titlePop .9s both;
+  filter:drop-shadow(0 0 30px rgba(255,107,174,.4));
+}
+@keyframes shimmer{to{background-position:300% center}}
+@keyframes titlePop{from{opacity:0;transform:scale(.5) rotate(-8deg)}60%{transform:scale(1.08)}to{opacity:1;transform:none}}
+
+/* ✏️ EDIT NAME */
+.name-tag{
+  display:inline-block;margin-top:.8rem;
+  padding:.5rem 2.4rem;border-radius:100px;
+  background:linear-gradient(135deg,#ff6bae,#c91072,#9b00ff);
+  font-family:'Dancing Script',cursive;font-size:clamp(2rem,7vw,3.8rem);
+  color:#fff;
+  box-shadow:0 0 40px rgba(255,107,174,.6),0 0 80px rgba(155,0,255,.3);
+  animation:namePop 1s .4s both, nameGlow 2s 1.4s ease-in-out infinite;
+}
+@keyframes namePop{from{opacity:0;transform:scale(0)}60%{transform:scale(1.08)}to{opacity:1;transform:none}}
+@keyframes nameGlow{0%,100%{box-shadow:0 0 40px rgba(255,107,174,.6),0 0 80px rgba(155,0,255,.3)}50%{box-shadow:0 0 70px rgba(255,107,174,1),0 0 140px rgba(155,0,255,.6)}}
+
+.sub{color:rgba(255,200,230,.7);font-size:clamp(.85rem,2.5vw,1.1rem);font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-top:1.2rem;animation:fadeIn .8s .8s both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* MUSIC PLAYER */
+.player{
+  display:flex;align-items:center;gap:1rem;
+  margin-top:2rem;
+  background:rgba(255,255,255,.07);
+  border:1.5px solid rgba(255,107,174,.3);
+  border-radius:100px;padding:.6rem 1.4rem;
+  backdrop-filter:blur(10px);
+  animation:fadeIn .8s 1s both;
+}
+.play-btn{width:44px;height:44px;border-radius:50%;border:none;background:linear-gradient(135deg,#ff6bae,#c91072);color:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(201,16,114,.5);transition:transform .2s,box-shadow .2s;flex-shrink:0}
+.play-btn:hover{transform:scale(1.12);box-shadow:0 6px 24px rgba(201,16,114,.7)}
+.song-info{line-height:1.3}
+.song-name{font-size:.9rem;font-weight:800;color:#fff}
+.song-sub{font-size:.72rem;color:rgba(255,200,230,.55);font-weight:700;letter-spacing:.05em}
+.eq{display:flex;align-items:flex-end;gap:3px;height:22px;padding:0 4px}
+.eq-b{width:3px;background:linear-gradient(to top,#ff6bae,#ffd700);border-radius:2px;animation:eq var(--d) ease-in-out infinite alternate}
+.eq-b.off{animation-play-state:paused;height:3px!important}
+@keyframes eq{from{height:var(--mn)}to{height:var(--mx)}}
+
+/* HEARTS GRID */
+.hearts-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin-top:2rem;animation:fadeIn .8s 1.2s both}
+.hrt-btn{font-size:2rem;background:none;border:none;cursor:pointer;transition:transform .2s;animation:hrtBob var(--d) ease-in-out infinite alternate;animation-delay:var(--del)}
+.hrt-btn:hover{transform:scale(1.4) rotate(10deg);filter:drop-shadow(0 0 12px rgba(255,107,174,1))}
+@keyframes hrtBob{from{transform:translateY(0) rotate(var(--r))}to{transform:translateY(-8px) rotate(calc(var(--r)*-1))}}
+
+/* RESTART */
+.restart-btn{margin-top:2rem;font-size:.85rem;color:rgba(255,200,230,.4);background:none;border:1px solid rgba(255,200,230,.2);padding:.4rem 1.2rem;border-radius:100px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;letter-spacing:.08em;transition:all .2s;animation:fadeIn .8s 1.4s both}
+.restart-btn:hover{color:rgba(255,200,230,.8);border-color:rgba(255,200,230,.5);background:rgba(255,255,255,.05)}
+
+/* BURST */
+.burst{position:fixed;pointer-events:none;z-index:9000;animation:bst var(--d) ease-out forwards}
+@keyframes bst{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.1)}}
+
+/* FIREWORK PARTICLES */
+.fw-p{position:fixed;border-radius:50%;pointer-events:none;z-index:2;animation:fwp var(--d) ease-out forwards}
+@keyframes fwp{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(0);opacity:0}}
+
+body{animation:pgIn .8s both}
+@keyframes pgIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+
+/* CENTER PHOTO FRAME */
+.center-photo-frame{
+  width:200px;
+  height:200px;
+  margin:2rem auto 1.5rem;
+  border-radius:50%;
+  background:linear-gradient(135deg,#ff6bae,#ff1493,#c91072);
+  padding:6px;
+  box-shadow:0 12px 40px rgba(255,107,174,.5),0 0 80px rgba(255,20,147,.3);
+  cursor:pointer;
+  transition:transform .3s,box-shadow .3s;
+  animation:fadeIn .8s .6s both, photoGlow 2s 2s ease-in-out infinite;
+  position:relative;
+  z-index:10;
+}
+@keyframes photoGlow{
+  0%,100%{box-shadow:0 12px 40px rgba(255,107,174,.5),0 0 80px rgba(255,20,147,.3)}
+  50%{box-shadow:0 16px 50px rgba(255,107,174,.8),0 0 120px rgba(255,20,147,.6)}
+}
+.center-photo-frame:hover{
+  transform:scale(1.1) rotate(5deg);
+  box-shadow:0 20px 60px rgba(255,107,174,.7),0 0 140px rgba(255,20,147,.5);
+}
+
+.center-photo-inner{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  overflow:hidden;
+  background:linear-gradient(135deg,#ffd0e0,#ffe8f5);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+}
+.center-photo-inner img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  position:absolute;
+  inset:0;
+}
+.photo-placeholder-center{
+  text-align:center;
+  font-size:.85rem;
+  color:#ff6bae;
+  font-weight:700;
+  padding:1rem;
+  line-height:1.3;
+  position:relative;
+  z-index:1;
+}
+.photo-placeholder-center .icon{
+  font-size:3rem;
+  display:block;
+  margin-bottom:.5rem;
+}
+
+/* Sparkle ring around photo */
+.photo-ring{
+  position:absolute;
+  inset:-20px;
+  border-radius:50%;
+  pointer-events:none;
+}
+.photo-ring::before,
+.photo-ring::after{
+  content:'✨';
+  position:absolute;
+  font-size:1.5rem;
+  animation:sparkleOrbit 4s linear infinite;
+}
+.photo-ring::before{
+  top:0;
+  left:50%;
+  animation-delay:0s;
+}
+.photo-ring::after{
+  top:50%;
+  left:0;
+  animation-delay:2s;
+}
+@keyframes sparkleOrbit{
+  from{transform:rotate(0deg) translateX(120px) rotate(0deg)}
+  to{transform:rotate(360deg) translateX(120px) rotate(-360deg)}
+}
+
+/* Photo burst particles */
+.photo-burst-particle{
+  position:fixed;
+  pointer-events:none;
+  z-index:9500;
+  font-size:1.2rem;
+  animation:photoBurst 1.5s ease-out forwards;
+}
+@keyframes photoBurst{
+  0%{transform:translate(0,0) scale(1) rotate(0);opacity:1}
+  100%{transform:translate(var(--tx),var(--ty)) scale(.2) rotate(var(--r));opacity:0}
+}
+</style>
+</head>
+<body>
+
+<div id="cur">🌟</div>
+<canvas id="fw"></canvas>
+
+<!-- BG GLOWS -->
+<div class="glow" style="width:600px;height:600px;background:radial-gradient(#ff1493,transparent 70%);top:-100px;left:-100px;--d:9s;--tx:80px;--ty:50px"></div>
+<div class="glow" style="width:500px;height:500px;background:radial-gradient(#9b00ff,transparent 70%);bottom:-100px;right:-100px;--d:11s;--tx:-60px;--ty:-40px"></div>
+<div class="glow" style="width:350px;height:350px;background:radial-gradient(#00cfff,transparent 70%);top:40%;left:40%;--d:7s;--tx:40px;--ty:-30px"></div>
+
+<div class="steps">
+  <div class="step-dot done"></div>
+  <div class="step-dot done"></div>
+  <div class="step-dot done"></div>
+  <div class="step-dot done"></div>
+  <div class="step-dot done"></div>
+  <div class="step-dot active"></div>
+</div>
+
+<div class="hero">
+  <div class="crown">👑</div>
+  <div class="main-title">Happy Birthday!</div>
+  <!-- ✏️ Edit name here -->
+  <div class="name-tag">✨ Narmatha ✨</div>
+  
+  <!-- CENTER PHOTO FRAME -->
+  <div class="center-photo-frame" onclick="photoFrameClick()">
+    <div class="photo-ring"></div>
+    <div class="center-photo-inner">
+      <!-- ✏️ To add her photo: Uncomment line below -->
+      <img src="nar.png" alt="Her"> 
+      
+    </div>
+  </div>
+  
+  <p class="sub">🎊 today is all about you — you're so loved 🎊</p>
+
+ 
+
+  <!-- INTERACTIVE HEARTS -->
+  <div class="hearts-grid" id="heartsGrid"></div>
+
+  <button class="restart-btn" onclick="goStart()">↩ Replay from the start</button>
+</div>
+</audio>
+<audio id="song" loop>
+  <source src="Padapadakum Kannala Ringtone Download - MobCup.Com.Co.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// ── FIREWORKS CANVAS ──
+const canvas = document.getElementById('fw');
+const ctx = canvas.getContext('2d');
+canvas.width = innerWidth; canvas.height = innerHeight;
+window.addEventListener('resize',()=>{canvas.width=innerWidth;canvas.height=innerHeight});
+
+const particles = [];
+const fwColors = ['#FF6BAE','#FFD700','#FF1493','#C96BFF','#00CFFF','#FF6B6B','#A0FF90','#FF9DE4','#FFF'];
+
+class Firework {
+  constructor(x,y) {
+    this.x=x; this.y=y;
+    this.color=fwColors[Math.floor(Math.random()*fwColors.length)];
+    this.particles=[];
+    const count=50+Math.floor(Math.random()*40);
+    for(let i=0;i<count;i++) {
+      const angle=Math.random()*Math.PI*2;
+      const speed=2+Math.random()*6;
+      this.particles.push({
+        x:x,y:y,
+        vx:Math.cos(angle)*speed,
+        vy:Math.sin(angle)*speed,
+        alpha:1,r:2+Math.random()*3,
+        decay:.012+Math.random()*.018,
+        gravity:.08
+      });
+    }
+  }
+  update(){
+    this.particles.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      p.vy+=p.gravity;
+      p.vx*=.97; p.vy*=.97;
+      p.alpha-=p.decay;
+    });
+    this.particles=this.particles.filter(p=>p.alpha>0);
+  }
+  draw(){
+    this.particles.forEach(p=>{
+      ctx.save();
+      ctx.globalAlpha=p.alpha;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=this.color;
+      ctx.shadowColor=this.color;
+      ctx.shadowBlur=8;
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+  isDead(){return this.particles.length===0}
+}
+
+const fireworks=[];
+function launchFW(x,y){fireworks.push(new Firework(x,y))}
+
+function animFW(){
+  ctx.fillStyle='rgba(6,0,15,.18)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  fireworks.forEach(f=>{f.update();f.draw()});
+  fireworks.splice(0,fireworks.length,...fireworks.filter(f=>!f.isDead()));
+  requestAnimationFrame(animFW);
+}
+animFW();
+
+// Auto fireworks
+function autoFW(){
+  const x=Math.random()*innerWidth*.8+innerWidth*.1;
+  const y=Math.random()*innerHeight*.5+50;
+  launchFW(x,y);
+  setTimeout(autoFW,600+Math.random()*800);
+}
+setTimeout(autoFW,300);
+
+// ── CURSOR ──
+const cur=document.getElementById('cur');
+const ts=['💗','✨','🌟','💫','🩷'];
+let lt=0;
+document.addEventListener('mousemove',e=>{
+  cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';
+  if(Date.now()-lt>75){
+    lt=Date.now();
+    const t=document.createElement('div');t.className='trail';
+    t.textContent=ts[Math.floor(Math.random()*ts.length)];
+    t.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;position:fixed;pointer-events:none;z-index:9998`;
+    document.body.appendChild(t);setTimeout(()=>t.remove(),800);
+  }
+});
+document.addEventListener('mousedown',()=>cur.classList.add('spark'));
+document.addEventListener('mouseup',()=>cur.classList.remove('spark'));
+
+// Click = firework
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.play-btn')&&!e.target.closest('.hrt-btn')&&!e.target.closest('.restart-btn')) {
+    launchFW(e.clientX,e.clientY);
+    spawnBurst(e.clientX,e.clientY,8);
+  }
+});
+
+function spawnBurst(cx,cy,n){
+  const emojis=['💖','💗','🌸','✨','💕','⭐','💫','🎉'];
+  for(let i=0;i<n;i++){
+    const d=document.createElement('div');d.className='burst';
+    const a=Math.random()*Math.PI*2,dist=50+Math.random()*140;
+    d.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    d.style.cssText=`left:${cx}px;top:${cy}px;font-size:${12+Math.random()*16}px;--d:${.6+Math.random()*.6}s;--tx:${Math.cos(a)*dist}px;--ty:${Math.sin(a)*dist}px;position:fixed`;
+    document.body.appendChild(d);setTimeout(()=>d.remove(),1300);
+  }
+}
+
+// ── INTERACTIVE HEARTS ──
+const heartSyms=['💖','💗','💝','💕','🩷','💘','💓','💞','🌸','✨','🦋','🌟'];
+const grid=document.getElementById('heartsGrid');
+heartSyms.forEach((h,i)=>{
+  const btn=document.createElement('button');
+  btn.className='hrt-btn';btn.textContent=h;
+  const r=(Math.random()*10-5).toFixed(1);
+  btn.style.cssText=`--d:${1.5+Math.random()*1.5}s;--del:${-Math.random()*2}s;--r:${r}deg`;
+  btn.addEventListener('click',e=>{
+    e.stopPropagation();
+    const rect=btn.getBoundingClientRect();
+    spawnBurst(rect.left+rect.width/2,rect.top+rect.height/2,14);
+    launchFW(rect.left+rect.width/2,rect.top);
+    btn.style.transform='scale(2) rotate(15deg)';
+    setTimeout(()=>btn.style.transform='',400);
+  });
+  grid.appendChild(btn);
+});
+
+
+
+// Autoplay attempt
+window.addEventListener('load',()=>{
+  song.play().then(()=>setPlay(true)).catch(()=>{});
+});
+const song = document.getElementById('song');
+const playIcon = document.getElementById('playIcon');
+
+song.volume = 0.7;
+
+// Restore time if exists
+if(localStorage.getItem("songTime")){
+  song.currentTime = localStorage.getItem("songTime");
+}
+
+// Auto play if previously playing
+if(localStorage.getItem("isPlaying") === "true"){
+  song.play().then(()=>{
+    playIcon.textContent = "⏸";
+    document.querySelector('.song-text span').textContent = "Now playing...";
+  }).catch(()=>{});
+}
+
+function toggleMusic(event){
+  event.stopPropagation();
+
+  if(song.paused){
+    song.play().then(()=>{
+      playIcon.textContent = "⏸";
+      document.querySelector('.song-text span').textContent = "Now playing...";
+      localStorage.setItem("isPlaying", "true");
+    });
+  } else {
+    song.pause();
+    playIcon.textContent = "▶";
+    document.querySelector('.song-text span').textContent = "Click to play";
+    localStorage.setItem("isPlaying", "false");
+  }
+}
+
+// Save current time continuously
+setInterval(()=>{
+  if(!song.paused){
+    localStorage.setItem("songTime", song.currentTime);
+  }
+},1000);
+
+// ── TOUCH ──
+document.addEventListener('touchstart',e=>{
+  const t=e.touches[0];
+  launchFW(t.clientX,t.clientY);
+  spawnBurst(t.clientX,t.clientY,8);
+},{passive:true});
+
+function goStart(){
+  window.location.href='index.html';
+}
+
+// ── PHOTO FRAME CLICK ──
+function photoFrameClick(){
+  const frame = document.querySelector('.center-photo-frame');
+  frame.style.transform = 'scale(1.2) rotate(10deg)';
+  setTimeout(()=>frame.style.transform='',400);
+  
+  // Massive burst from photo
+  const rect = frame.getBoundingClientRect();
+  const cx = rect.left + rect.width/2;
+  const cy = rect.top + rect.height/2;
+  
+  const emojis = ['💖','💗','💝','🌸','✨','💕','🩷','⭐','💫','🦋'];
+  for(let i=0;i<30;i++){
+    const d = document.createElement('div');
+    d.className = 'photo-burst-particle';
+    d.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    const angle = (Math.PI*2/30)*i + (Math.random()*.3);
+    const dist = 80+Math.random()*120;
+    d.style.cssText = `left:${cx}px;top:${cy}px;--tx:${Math.cos(angle)*dist}px;--ty:${Math.sin(angle)*dist}px;--r:${Math.random()*720-360}deg;position:fixed;font-size:${14+Math.random()*10}px`;
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(),1500);
+  }
+  
+  // Firework at photo location
+  launchFW(cx, cy);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Gift Is Waiting 🎁</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{font-family:'Nunito',sans-serif;background:#0a001a;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;cursor:none;position:relative}
+
+/* BG */
+.bg-glow{position:fixed;border-radius:50%;pointer-events:none;filter:blur(80px);animation:glowDrift var(--d) ease-in-out infinite alternate}
+@keyframes glowDrift{from{transform:translate(0,0) scale(1)}to{transform:translate(var(--tx),var(--ty)) scale(1.2)}}
+
+/* CURSOR */
+#cur{position:fixed;pointer-events:none;z-index:9999;font-size:22px;transform:translate(-50%,-50%);filter:drop-shadow(0 0 8px #ff9de4);transition:transform .1s}
+#cur.big{transform:translate(-50%,-50%) scale(2)}
+
+/* TRAIL */
+.trail{position:fixed;pointer-events:none;z-index:9998;font-size:14px;animation:trailOut .7s forwards}
+@keyframes trailOut{to{opacity:0;transform:translateY(-30px) scale(.1)}}
+
+/* STEP INDICATORS */
+.steps{display:flex;gap:.8rem;margin-bottom:3rem;position:relative;z-index:10}
+.step-dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.2);transition:all .3s}
+.step-dot.done{background:#ff6bae;box-shadow:0 0 12px #ff6bae}
+.step-dot.active{background:#fff;box-shadow:0 0 16px #fff;transform:scale(1.3)}
+
+/* TITLE */
+.title{font-family:'Dancing Script',cursive;font-size:clamp(2rem,6vw,3.2rem);color:#fff;text-align:center;margin-bottom:2rem;position:relative;z-index:10;text-shadow:0 0 40px rgba(255,150,220,.7);animation:titlePop .8s both}
+@keyframes titlePop{from{opacity:0;transform:scale(.7) rotate(-5deg)}to{opacity:1;transform:none}}
+
+/* GIFT BOX */
+.gift-scene{position:relative;z-index:10;width:220px;height:240px;cursor:pointer;margin:0 auto}
+.gift-scene:hover .gift-box{transform:translateY(-8px) rotate(2deg);filter:drop-shadow(0 20px 50px rgba(255,107,174,.7))}
+.gift-scene:hover .ribbon-h,.gift-scene:hover .ribbon-v{box-shadow:0 0 20px rgba(255,230,50,.8)}
+
+.gift-box{
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:200px;height:180px;
+  background:linear-gradient(135deg,#ff6bae,#ff1493,#c91072);
+  border-radius:16px;
+  transition:transform .3s ease, filter .3s ease;
+  box-shadow:0 12px 40px rgba(201,16,114,.4);
+  overflow:hidden;
+}
+.gift-box::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0,rgba(255,255,255,.05) 10px,transparent 10px,transparent 20px)}
+.gift-box::after{content:'';position:absolute;top:0;left:0;right:0;height:50%;background:linear-gradient(to bottom,rgba(255,255,255,.15),transparent)}
+
+.gift-lid{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:220px;height:55px;
+  background:linear-gradient(135deg,#ff8fca,#ff1493);
+  border-radius:10px 10px 4px 4px;
+  transition:transform .6s cubic-bezier(.34,1.56,.64,1), opacity .4s;
+  transform-origin:center bottom;
+  box-shadow:0 4px 20px rgba(0,0,0,.2);
+  z-index:11;
+}
+.gift-lid::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0,rgba(255,255,255,.07) 8px,transparent 8px,transparent 16px);border-radius:inherit}
+
+.ribbon-h{position:absolute;top:0;left:0;right:0;height:100%;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:12}
+.ribbon-h::before{content:'';display:block;width:100%;height:22px;background:linear-gradient(90deg,#ffe033,#ffd700,#ffe033);box-shadow:0 0 14px rgba(255,215,0,.6)}
+.ribbon-v{position:absolute;top:0;left:50%;transform:translateX(-50%);width:100%;height:100%;display:flex;justify-content:center;pointer-events:none;z-index:12}
+.ribbon-v::before{content:'';display:block;width:22px;height:100%;background:linear-gradient(180deg,#ffe033,#ffd700,#ffe033);box-shadow:0 0 14px rgba(255,215,0,.6)}
+
+.bow{
+  position:absolute;top:-28px;left:50%;transform:translateX(-50%);
+  font-size:3.5rem;z-index:13;
+  animation:bowFloat 2s ease-in-out infinite;
+  filter:drop-shadow(0 4px 12px rgba(255,215,0,.6));
+}
+@keyframes bowFloat{0%,100%{transform:translateX(-50%) rotate(-5deg) scale(1)}50%{transform:translateX(-50%) rotate(5deg) scale(1.1)}}
+
+/* LID OPEN */
+.gift-scene.opened .gift-lid{transform:translateX(-50%) translateY(-80px) rotate(-25deg);opacity:0}
+.gift-scene.opened .bow{animation:none;transform:translateX(-50%) translateY(-80px) rotate(-25deg);opacity:0;transition:transform .5s, opacity .4s}
+
+/* GIFT CONTENT POPUP - BOUQUET */
+.gift-content{
+  position:absolute;top:5%;left:50%;transform:translateX(-50%) scale(0);
+  z-index:10;
+  transition:transform .6s .3s cubic-bezier(.34,1.56,.64,1), opacity .3s .3s;
+  opacity:0;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;
+}
+.gift-scene.opened .gift-content{transform:translateX(-50%) scale(1) translateY(-30px);opacity:1}
+
+.bouquet{
+  position:relative;
+  width:180px;height:200px;
+  display:flex;align-items:flex-end;justify-content:center;
+  animation:bouquetSway 2s ease-in-out infinite alternate;
+}
+@keyframes bouquetSway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+
+.flower{
+  position:absolute;
+  font-size:var(--size);
+  animation:flowerPop .5s calc(var(--delay) + .4s) cubic-bezier(.34,1.56,.64,1) both;
+  filter:drop-shadow(0 4px 12px rgba(255,107,174,.4));
+}
+@keyframes flowerPop{
+  from{transform:translateY(80px) scale(0) rotate(-20deg);opacity:0}
+  60%{transform:translateY(0) scale(1.15) rotate(5deg)}
+  to{transform:translateY(0) scale(1) rotate(0);opacity:1}
+}
+
+.stem{
+  position:absolute;
+  bottom:0;
+  width:4px;
+  height:var(--h);
+  background:linear-gradient(to bottom,#4CAF50,#2E7D32);
+  border-radius:2px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:-1;
+}
+
+.bouquet-wrap{
+  position:absolute;
+  bottom:-10px;
+  width:160px;
+  height:80px;
+  background:linear-gradient(135deg,#fff,#ffe8f5);
+  clip-path:polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
+  border:2px solid #ffb3de;
+  display:flex;align-items:center;justify-content:center;
+  z-index:-2;
+}
+.bouquet-wrap::before{
+  content:'🎀';
+  position:absolute;
+  top:10px;
+  font-size:1.8rem;
+  filter:drop-shadow(0 2px 6px rgba(255,107,174,.5));
+}
+
+.sparkles{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.sparkle{
+  position:absolute;
+  font-size:1.2rem;
+  animation:sparkleFloat 2s ease-in-out infinite;
+  opacity:0;
+}
+@keyframes sparkleFloat{
+  0%,100%{opacity:0;transform:translateY(0) scale(.5)}
+  50%{opacity:1;transform:translateY(-20px) scale(1)}
+}
+
+/* GLOW RING */
+.glow-ring{
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:200px;height:20px;
+  background:radial-gradient(ellipse,rgba(255,107,174,.6),transparent 70%);
+  filter:blur(8px);
+  transition:all .3s;
+}
+.gift-scene:hover .glow-ring{width:240px;background:radial-gradient(ellipse,rgba(255,107,174,.9),transparent 70%)}
+
+/* SHAKE HINT */
+.shake-anim{animation:shakeHint 3s 2s ease-in-out infinite}
+@keyframes shakeHint{0%,90%,100%{transform:rotate(0)}91%{transform:rotate(-8deg)}93%{transform:rotate(8deg)}95%{transform:rotate(-6deg)}97%{transform:rotate(6deg)}99%{transform:rotate(-3deg)}}
+
+/* CLICK HINT */
+.click-hint{color:rgba(255,200,240,.55);font-size:.82rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-top:1.5rem;position:relative;z-index:10;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* CTA */
+.cta-btn{margin-top:2.5rem;padding:.85rem 2.8rem;border-radius:100px;border:none;background:linear-gradient(135deg,#ff6bae,#c91072);color:#fff;font-family:'Nunito',sans-serif;font-weight:800;font-size:1.05rem;cursor:pointer;box-shadow:0 8px 28px rgba(201,16,114,.45);letter-spacing:.04em;opacity:0;transform:translateY(20px);transition:opacity .5s,transform .5s,scale .15s;position:relative;z-index:10}
+.cta-btn.show{opacity:1;transform:translateY(0)}
+.cta-btn:hover{scale:1.06;box-shadow:0 14px 36px rgba(201,16,114,.6)}
+.cta-btn:active{scale:.97}
+
+/* BURST */
+.burst{position:fixed;pointer-events:none;z-index:9997;animation:bAnim var(--d) ease-out forwards}
+@keyframes bAnim{0%{opacity:1;transform:translate(0,0) scale(1) rotate(0)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.1) rotate(var(--r))}}
+
+/* PAGE TRANSITIONS */
+body{animation:pageIn .6s both}
+@keyframes pageIn{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:none}}
+.page-out{animation:pageOut .6s forwards}
+@keyframes pageOut{to{opacity:0;transform:translateY(-20px) scale(1.04)}}
+
+/* SHIMMER TEXT */
+.shimmer{background:linear-gradient(90deg,#ff9de4,#fff,#ff6bae,#ffd700,#ff9de4);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 3s linear infinite}
+@keyframes shimmer{to{background-position:300% center}}
+</style>
+</head>
+<body>
+
+<!-- BG GLOWS -->
+<div class="bg-glow" style="width:500px;height:500px;background:radial-gradient(#ff1493,transparent 70%);top:-100px;left:-100px;--d:8s;--tx:60px;--ty:40px;opacity:.25"></div>
+<div class="bg-glow" style="width:400px;height:400px;background:radial-gradient(#9b00ff,transparent 70%);bottom:-80px;right:-80px;--d:10s;--tx:-50px;--ty:-30px;opacity:.2"></div>
+
+<div id="cur">🎀</div>
+
+<!-- STEPS -->
+<div class="steps">
+  <div class="step-dot done"></div>
+  <div class="step-dot active"></div>
+  <div class="step-dot"></div>
+  <div class="step-dot"></div>
+  <div class="step-dot"></div>
+  <div class="step-dot"></div>
+</div>
+
+<!-- ✏️ EDIT NAME -->
+<h1 class="title"><span class="shimmer">A Gift Just For You!</span> 🎁</h1>
+
+<div class="gift-scene shake-anim" id="gift" onclick="openGift()">
+  <div class="glow-ring"></div>
+
+  <div class="gift-box">
+    <div class="ribbon-h"></div>
+    <div class="ribbon-v"></div>
+  </div>
+  <div class="gift-lid" id="lid">
+    <div class="ribbon-h"></div>
+    <div class="ribbon-v"></div>
+  </div>
+  <div class="bow">🎀</div>
+  <div class="gift-content" id="giftContent">
+    <div class="bouquet" id="bouquet">
+      <!-- Flowers with stems -->
+      <div class="flower" style="--size:3.5rem;--delay:0s;left:50%;transform:translateX(-50%)">
+        🌹<div class="stem" style="--h:90px"></div>
+      </div>
+      <div class="flower" style="--size:3rem;--delay:.1s;left:25%;top:10px">
+        🌺<div class="stem" style="--h:75px"></div>
+      </div>
+      <div class="flower" style="--size:3rem;--delay:.1s;right:25%;top:10px">
+        🌸<div class="stem" style="--h:75px"></div>
+      </div>
+      <div class="flower" style="--size:2.8rem;--delay:.2s;left:10%;top:25px">
+        🌷<div class="stem" style="--h:65px"></div>
+      </div>
+      <div class="flower" style="--size:2.8rem;--delay:.2s;right:10%;top:25px">
+        🌻<div class="stem" style="--h:65px"></div>
+      </div>
+      <div class="flower" style="--size:2.5rem;--delay:.3s;left:38%;top:20px">
+        💐<div class="stem" style="--h:70px"></div>
+      </div>
+      <div class="flower" style="--size:2.5rem;--delay:.3s;right:38%;top:20px">
+        🏵️<div class="stem" style="--h:70px"></div>
+      </div>
+      
+      <!-- Wrapper -->
+      <div class="bouquet-wrap"></div>
+      
+      <!-- Sparkles -->
+      <div class="sparkles">
+        <div class="sparkle" style="left:0%;top:20%;animation-delay:0s">✨</div>
+        <div class="sparkle" style="right:0%;top:30%;animation-delay:.3s">⭐</div>
+        <div class="sparkle" style="left:10%;top:0%;animation-delay:.6s">💫</div>
+        <div class="sparkle" style="right:10%;top:10%;animation-delay:.9s">✨</div>
+        <div class="sparkle" style="left:50%;top:-10%;animation-delay:1.2s">⭐</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="click-hint" id="clickHint">👆 tap the gift to open!</p>
+
+<button class="cta-btn" id="ctaBtn" onclick="goNext()">🌸 Keep Going → </button>
+<audio id="song" loop>
+  <source src="Padapadakum Kannala Ringtone Download - MobCup.Com.Co.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// CURSOR
+const cur=document.getElementById('cur');
+const trailSyms=['💗','💖','🩷','🎀','✨','💝'];
+let lastT=0;
+document.addEventListener('mousemove',e=>{
+  cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';
+  if(Date.now()-lastT>70){
+    lastT=Date.now();
+    const t=document.createElement('div');t.className='trail';
+    t.textContent=trailSyms[Math.floor(Math.random()*trailSyms.length)];
+    t.style.cssText=`left:${e.clientX-8}px;top:${e.clientY-8}px;position:fixed;pointer-events:none;z-index:9998;font-size:14px`;
+    document.body.appendChild(t);setTimeout(()=>t.remove(),700);
+  }
+});
+document.addEventListener('mousedown',()=>cur.classList.add('big'));
+document.addEventListener('mouseup',()=>cur.classList.remove('big'));
+
+// CLICK ANYWHERE BURSTS
+document.addEventListener('click',e=>{
+  spawnBurst(e.clientX,e.clientY,8);
+});
+
+function spawnBurst(cx,cy,n){
+  const emojis=['💖','💗','🌸','✨','💕','⭐','💫','🌺'];
+  for(let i=0;i<n;i++){
+    const d=document.createElement('div');d.className='burst';
+    const a=Math.random()*Math.PI*2,dist=60+Math.random()*180;
+    d.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    d.style.cssText=`left:${cx}px;top:${cy}px;font-size:${12+Math.random()*16}px;--d:${.7+Math.random()*.7}s;--tx:${Math.cos(a)*dist}px;--ty:${Math.sin(a)*dist}px;--r:${Math.random()*720-360}deg;position:fixed`;
+    document.body.appendChild(d);setTimeout(()=>d.remove(),1500);
+  }
+}
+const song = document.getElementById('song');
+const playIcon = document.getElementById('playIcon');
+
+song.volume = 0.7;
+
+// Restore time if exists
+if(localStorage.getItem("songTime")){
+  song.currentTime = localStorage.getItem("songTime");
+}
+
+// Auto play if previously playing
+if(localStorage.getItem("isPlaying") === "true"){
+  song.play().then(()=>{
+    playIcon.textContent = "⏸";
+    document.querySelector('.song-text span').textContent = "Now playing...";
+  }).catch(()=>{});
+}
+
+function toggleMusic(event){
+  event.stopPropagation();
+
+  if(song.paused){
+    song.play().then(()=>{
+      playIcon.textContent = "⏸";
+      document.querySelector('.song-text span').textContent = "Now playing...";
+      localStorage.setItem("isPlaying", "true");
+    });
+  } else {
+    song.pause();
+    playIcon.textContent = "▶";
+    document.querySelector('.song-text span').textContent = "Click to play";
+    localStorage.setItem("isPlaying", "false");
+  }
+}
+
+// Save current time continuously
+setInterval(()=>{
+  if(!song.paused){
+    localStorage.setItem("songTime", song.currentTime);
+  }
+},1000);
+
+
+// GIFT OPEN
+let opened=false;
+
+function openGift(){
+  if(opened)return;opened=true;
+  const g=document.getElementById('gift');
+  g.classList.remove('shake-anim');
+  g.classList.add('opened');
+  document.getElementById('clickHint').style.display='none';
+
+  // Big burst
+  const r=g.getBoundingClientRect();
+  spawnBurst(r.left+r.width/2, r.top+r.height/2, 35);
+
+  // Screen flash
+  const flash=document.createElement('div');
+  flash.style.cssText='position:fixed;inset:0;background:rgba(255,180,220,.3);pointer-events:none;z-index:9990;animation:flashOut .6s forwards';
+  const style=document.createElement('style');style.textContent='@keyframes flashOut{to{opacity:0}}';
+  document.head.appendChild(style);
+  document.body.appendChild(flash);setTimeout(()=>flash.remove(),600);
+
+  // Extra flower petals burst
+  setTimeout(()=>{
+    for(let i=0;i<20;i++){
+      setTimeout(()=>{
+        const cx = r.left + r.width/2 + (Math.random()*100-50);
+        const cy = r.top + r.height/2;
+        spawnBurst(cx, cy, 5);
+      }, i*80);
+    }
+  },400);
+
+  setTimeout(()=>{
+    document.getElementById('ctaBtn').classList.add('show');
+  },1200);
+}
+
+function goNext(){
+  document.body.classList.add('page-out');
+  setTimeout(()=>window.location.href='page3.html',600);
+}
+
+</script>
+</body>
+</html>

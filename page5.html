@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Letter For You 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Nunito',sans-serif;background:linear-gradient(160deg,#fff5fa 0%,#fdf0ff 50%,#fff0f8 100%);min-height:100vh;cursor:none;overflow-x:hidden;padding:1rem 1rem 5rem}
+
+#cur{position:fixed;pointer-events:none;z-index:9999;font-size:22px;transform:translate(-50%,-50%);transition:transform .1s;filter:drop-shadow(0 0 8px rgba(255,107,174,.8))}
+#cur.heart{transform:translate(-50%,-50%) scale(1.8)}
+.trail{position:fixed;pointer-events:none;z-index:9998;font-size:13px;animation:trl .7s forwards}
+@keyframes trl{to{opacity:0;transform:translateY(-30px) scale(.1)}}
+
+/* PETAL BG */
+.petal{position:fixed;font-size:var(--s);animation:pfl var(--d) linear infinite;left:var(--x);top:-30px;opacity:0;pointer-events:none;z-index:0}
+@keyframes pfl{0%{transform:translateY(0) rotate(0) translateX(0);opacity:0}10%{opacity:.6}50%{transform:translateY(50vh) rotate(180deg) translateX(var(--sw))}90%{opacity:.3}100%{transform:translateY(110vh) rotate(360deg) translateX(0);opacity:0}}
+
+/* STEPS */
+.steps{display:flex;gap:.8rem;justify-content:center;padding:1.5rem 0;position:relative;z-index:10}
+.step-dot{width:11px;height:11px;border-radius:50%;background:rgba(200,100,160,.25)}
+.step-dot.done{background:#ff6bae;box-shadow:0 0 10px #ff6bae}
+.step-dot.active{background:#c91072;box-shadow:0 0 14px #c91072;transform:scale(1.3)}
+
+/* HEADER */
+.hdr{text-align:center;margin-bottom:2rem;position:relative;z-index:10;animation:hIn .7s both}
+@keyframes hIn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
+.hdr h1{font-family:'Dancing Script',cursive;font-size:clamp(2.2rem,7vw,3.5rem);background:linear-gradient(135deg,#c91072,#ff6bae,#9b2fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hdr p{color:#b060a0;font-weight:700;font-size:.9rem;margin-top:.3rem;letter-spacing:.06em}
+
+/* LETTER PAPER */
+.letter-outer{
+  max-width:640px;margin:0 auto;position:relative;z-index:10;
+  animation:letterDrop .9s .3s both;
+}
+@keyframes letterDrop{from{opacity:0;transform:translateY(30px) rotate(-2deg)}to{opacity:1;transform:none}}
+
+/* Pink wax seal on top */
+.seal{
+  position:absolute;top:-30px;left:50%;transform:translateX(-50%);
+  width:60px;height:60px;border-radius:50%;
+  background:radial-gradient(circle,#ff6bae,#c91072);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.6rem;z-index:20;
+  box-shadow:0 6px 20px rgba(201,16,114,.45),inset 0 -3px 6px rgba(0,0,0,.15);
+  cursor:pointer;transition:transform .2s;
+  animation:sealPop .7s .5s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes sealPop{from{transform:translateX(-50%) scale(0)}to{transform:translateX(-50%) scale(1)}}
+.seal:hover{transform:translateX(-50%) scale(1.15) rotate(10deg)}
+.seal::before{content:'';position:absolute;inset:6px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35)}
+
+.letter-paper{
+  background:#fff9fd;
+  border-radius:20px;
+  padding:3.5rem 3rem 3rem;
+  box-shadow:0 20px 60px rgba(255,107,174,.15),0 4px 20px rgba(0,0,0,.05);
+  border:1px solid rgba(255,157,228,.25);
+  position:relative;overflow:hidden;
+  margin-top:30px;
+}
+/* Ruled lines */
+.letter-paper::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,rgba(255,157,228,.12) 31px,rgba(255,157,228,.12) 32px);
+  pointer-events:none;
+}
+/* Pink left margin */
+.letter-paper::after{
+  content:'';position:absolute;top:0;left:60px;bottom:0;width:1px;
+  background:rgba(255,107,174,.2);
+  pointer-events:none;
+}
+
+.letter-date{text-align:right;font-size:.85rem;color:#d090b0;font-weight:700;margin-bottom:1.5rem}
+.letter-dear{font-family:'Dancing Script',cursive;font-size:2rem;color:#c91072;margin-bottom:1.2rem}
+.letter-body{font-size:1rem;line-height:1.95;color:#7a4060;font-weight:600;min-height:200px}
+.letter-body p{margin-bottom:1rem}
+/* Typewriter cursor */
+.tw-cursor{display:inline-block;width:2px;height:1.1em;background:#c91072;animation:blink .7s step-end infinite;vertical-align:text-bottom;margin-left:1px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+.letter-sign{font-family:'Dancing Script',cursive;font-size:1.8rem;color:#ff6bae;text-align:right;margin-top:2rem;opacity:0;transition:opacity .8s}
+.letter-sign.show{opacity:1}
+
+/* HEARTS floating from letter */
+.float-heart{position:absolute;font-size:var(--s);animation:fh var(--d) ease-out forwards;left:var(--x);bottom:20px;pointer-events:none;z-index:100}
+@keyframes fh{0%{transform:translateY(0) scale(1) rotate(0);opacity:1}100%{transform:translateY(var(--dy)) scale(.4) rotate(var(--r));opacity:0}}
+
+/* REACTION HEARTS on hover */
+.reaction{position:absolute;font-size:1.2rem;opacity:0;animation:react .5s cubic-bezier(.34,1.56,.64,1) both;pointer-events:none}
+@keyframes react{0%{opacity:0;transform:scale(0) translateY(0)}60%{opacity:1}100%{opacity:0;transform:scale(1.5) translateY(-30px)}}
+
+/* CTA */
+.cta-wrap{text-align:center;margin-top:2rem;position:relative;z-index:10;opacity:0;transform:translateY(20px);transition:opacity .6s,transform .6s}
+.cta-wrap.show{opacity:1;transform:translateY(0)}
+.cta-btn{padding:.9rem 3rem;border-radius:100px;border:none;background:linear-gradient(135deg,#ff6bae,#c91072);color:#fff;font-family:'Nunito',sans-serif;font-weight:800;font-size:1.05rem;cursor:pointer;box-shadow:0 8px 28px rgba(201,16,114,.4);letter-spacing:.04em;transition:scale .15s,box-shadow .2s}
+.cta-btn:hover{scale:1.05;box-shadow:0 14px 36px rgba(201,16,114,.6)}
+.cta-btn:active{scale:.97}
+
+/* BURST */
+.burst{position:fixed;pointer-events:none;z-index:9000;animation:ba var(--d) ease-out forwards}
+@keyframes ba{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.1)}}
+
+body{animation:pgIn .6s both}
+@keyframes pgIn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+.page-out{animation:pgOut .5s forwards}
+@keyframes pgOut{to{opacity:0;transform:scale(1.04)}}
+</style>
+</head>
+<body>
+
+<div id="cur">✍️</div>
+<div id="petals"></div>
+
+<div class="steps">
+  <div class="step-dot done"></div>
+  <div class="step-dot done"></div>
+  <div class="step-dot done"></div>
+  <div class="step-dot done"></div>
+  <div class="step-dot active"></div>
+  <div class="step-dot"></div>
+</div>
+
+<div class="hdr">
+  <h1>💌 A Letter Just For You</h1>
+  <!-- ✏️ Edit name -->
+</div>
+
+<div class="letter-outer">
+  <div class="seal" onclick="sealClick(this)" title="💗">💗</div>
+
+  <div class="letter-paper" id="paper">
+    <!-- ✏️ Edit the date -->
+    <div class="letter-date">February 23, 2026</div>
+    <!-- ✏️ Edit the salutation -->
+    <div class="letter-dear">My dearest friend,</div>
+    <div class="letter-body" id="letterBody"><span class="tw-cursor"></span></div>
+    <div class="letter-sign" id="sign">
+      With all the love in the world,<br>
+      <!-- ✏️ Edit your name -->
+      Your best friend 💕
+    </div>
+  </div>
+</div>
+
+<div class="cta-wrap" id="ctaWrap">
+  <button class="cta-btn" onclick="goNext()">🎉 The Final Surprise →</button>
+</div>
+<audio id="song" loop>
+  <source src="Padapadakum Kannala Ringtone Download - MobCup.Com.Co.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// ── FLOATING PETALS ──
+const petals = document.getElementById('petals');
+const syms = ['🌸','🌺','🌷','🩷','💗','✨','💫'];
+for (let i=0;i<18;i++) {
+  const p=document.createElement('div');p.className='petal';
+  p.textContent=syms[Math.floor(Math.random()*syms.length)];
+  p.style.cssText=`--s:${.8+Math.random()*.8}rem;--d:${7+Math.random()*10}s;--x:${Math.random()*100}%;--sw:${(Math.random()*80-40).toFixed(0)}px;animation-delay:${-Math.random()*14}s`;
+  petals.appendChild(p);
+}
+
+// ── CURSOR ──
+const cur = document.getElementById('cur');
+const ts = ['💗','✨','🌸','💕'];
+let lt = 0;
+document.addEventListener('mousemove', e => {
+  cur.style.left=e.clientX+'px'; cur.style.top=e.clientY+'px';
+  if (Date.now()-lt > 80) {
+    lt=Date.now();
+    const t=document.createElement('div');t.className='trail';
+    t.textContent=ts[Math.floor(Math.random()*ts.length)];
+    t.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;position:fixed;pointer-events:none;z-index:9998`;
+    document.body.appendChild(t);setTimeout(()=>t.remove(),700);
+  }
+});
+document.addEventListener('mousedown',()=>cur.style.transform='translate(-50%,-50%) scale(1.8)');
+document.addEventListener('mouseup',()=>cur.style.transform='translate(-50%,-50%)');
+
+// Click anywhere bursts
+document.addEventListener('click', e => {
+  if (!e.target.closest('.cta-btn')&&!e.target.closest('.seal')) spawnBurst(e.clientX,e.clientY,7);
+});
+
+function spawnBurst(cx,cy,n) {
+  const emojis=['💖','💗','🌸','✨','💕','⭐'];
+  for(let i=0;i<n;i++){
+    const d=document.createElement('div');d.className='burst';
+    const a=Math.random()*Math.PI*2,dist=40+Math.random()*120;
+    d.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    d.style.cssText=`left:${cx}px;top:${cy}px;font-size:${11+Math.random()*14}px;--d:${.6+Math.random()*.5}s;--tx:${Math.cos(a)*dist}px;--ty:${Math.sin(a)*dist}px;position:fixed`;
+    document.body.appendChild(d);setTimeout(()=>d.remove(),1200);
+  }
+}
+
+// ── SEAL CLICK ──
+function sealClick(el) {
+  el.style.transform='translateX(-50%) scale(1.3) rotate(15deg)';
+  spawnBurst(
+    el.getBoundingClientRect().left+30,
+    el.getBoundingClientRect().top+30, 16
+  );
+  setTimeout(()=>el.style.transform='translateX(-50%) scale(1) rotate(0)',500);
+}
+
+// ── TYPEWRITER ──
+// ✏️ EDIT THIS LETTER TEXT
+const letterText = `Happy Birthday, my dear! 🎉💖 May this year bring you all the success, happiness, and peace you truly deserve. Don’t worry about anything. Everything happens at the right time, and life always unfolds the way it is meant to.
+
+In the past three years, we’ve had so many fights and misunderstandings. We’ve argued a lot, and sometimes we didn’t understand each other properly. But even after all that, our bond never broke. And I believe that’s what makes our friendship special.
+
+Yes, sometimes I get angry with you. Sometimes I don’t like your attitude. But not even once did I think of losing you. No matter what happens between us, you are important to me.
+
+Many times you told me that I don’t think about you, that I care about others more than I care about you. But that’s not true. I may not always express it properly, but I care about you deeply — more than you know. My love for you has always been real.
+
+We may not be perfect friends. We may fight again in the future. But I know one thing — our bond is strong. Strong enough to survive every misunderstanding.
+
+Please keep going in your life.Be strong. Be brave. Be confident. The world needs the kind of heart you have.
+
+Thank you for being part of my life. Thank you for staying, even when things were not easy. I’m grateful for every memory we’ve created together.
+
+Once again, Happy Birthday, Narmatha. 💕
+May this year be your most beautiful one yet.`;
+
+const bodyEl = document.getElementById('letterBody');
+const cursor = bodyEl.querySelector('.tw-cursor');
+let idx = 0;
+let paragraphs = letterText.split('\n\n');
+let pEls = [];
+
+// Build paragraph structure
+bodyEl.innerHTML = '';
+paragraphs.forEach(() => {
+  const p = document.createElement('p');
+  pEls.push(p);
+  bodyEl.appendChild(p);
+});
+const tw_cursor = document.createElement('span');
+tw_cursor.className = 'tw-cursor';
+bodyEl.appendChild(tw_cursor);
+
+let charIdx = 0, parIdx = 0;
+const fullChars = letterText;
+let flatIdx = 0;
+let charPositions = [];
+
+// Map flat chars to paragraphs
+paragraphs.forEach((par, pi) => {
+  for (let ci=0;ci<par.length;ci++) charPositions.push({pi, char: par[ci]});
+  if (pi < paragraphs.length-1) charPositions.push({pi, char: '\n'});
+});
+
+const speed = 20; // ms per char
+function typeNext() {
+  if (flatIdx >= charPositions.length) {
+    // Done
+    document.getElementById('sign').classList.add('show');
+    floatHearts();
+    setTimeout(()=>document.getElementById('ctaWrap').classList.add('show'),1000);
+    return;
+  }
+  const {pi, char} = charPositions[flatIdx];
+  if (char !== '\n') {
+    pEls[pi].textContent += char;
+  }
+  // Move cursor
+  if (pEls[pi].parentNode) pEls[pi].parentNode.insertBefore(tw_cursor, pEls[pi].nextSibling);
+  flatIdx++;
+
+  // Scroll to bottom
+  if (flatIdx % 20 === 0) bodyEl.parentElement.scrollIntoView({behavior:'smooth',block:'end'});
+
+  setTimeout(typeNext, char === '.' || char === '!' || char === '?' ? speed*6 : speed);
+}
+
+// Start after small delay
+setTimeout(typeNext, 600);
+
+// ── FLOATING HEARTS FROM LETTER ──
+function floatHearts() {
+  const paper = document.getElementById('paper');
+  const r = paper.getBoundingClientRect();
+  setInterval(() => {
+    const h = document.createElement('div');
+    h.className='float-heart';
+    h.textContent=['💖','💗','🌸','✨','💕','🩷'][Math.floor(Math.random()*6)];
+    h.style.cssText=`--s:${.9+Math.random()*.8}rem;--d:${1.5+Math.random()}s;--x:${10+Math.random()*80}%;--dy:-${80+Math.random()*120}px;--r:${Math.random()*60-30}deg;position:absolute`;
+    paper.appendChild(h);
+    setTimeout(()=>h.remove(),2500);
+  },800);
+}
+const song = document.getElementById('song');
+const playIcon = document.getElementById('playIcon');
+
+song.volume = 0.7;
+
+// Restore time if exists
+if(localStorage.getItem("songTime")){
+  song.currentTime = localStorage.getItem("songTime");
+}
+
+// Auto play if previously playing
+if(localStorage.getItem("isPlaying") === "true"){
+  song.play().then(()=>{
+    playIcon.textContent = "⏸";
+    document.querySelector('.song-text span').textContent = "Now playing...";
+  }).catch(()=>{});
+}
+
+function toggleMusic(event){
+  event.stopPropagation();
+
+  if(song.paused){
+    song.play().then(()=>{
+      playIcon.textContent = "⏸";
+      document.querySelector('.song-text span').textContent = "Now playing...";
+      localStorage.setItem("isPlaying", "true");
+    });
+  } else {
+    song.pause();
+    playIcon.textContent = "▶";
+    document.querySelector('.song-text span').textContent = "Click to play";
+    localStorage.setItem("isPlaying", "false");
+  }
+}
+
+// Save current time continuously
+setInterval(()=>{
+  if(!song.paused){
+    localStorage.setItem("songTime", song.currentTime);
+  }
+},1000);
+
+// Hover paper = mini hearts
+document.getElementById('paper').addEventListener('mousemove', e => {
+  if (Math.random()>.7) {
+    const r = document.createElement('div');
+    r.className='reaction';
+    r.textContent=['💗','✨','🩷'][Math.floor(Math.random()*3)];
+    r.style.cssText=`left:${e.offsetX}px;top:${e.offsetY}px;position:absolute;animation-delay:0s`;
+    document.getElementById('paper').appendChild(r);
+    setTimeout(()=>r.remove(),500);
+  }
+});
+
+function goNext() {
+  document.body.classList.add('page-out');
+  setTimeout(()=>window.location.href='page6.html',500);
+}
+</script>
+</body>
+</html>

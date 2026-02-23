@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Something Special For You 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+
+body {
+  font-family:'Nunito',sans-serif;
+  background: #1a0025;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;
+  cursor:none;
+  position:relative;
+}
+
+/* STAR FIELD */
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--d) ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.1;transform:scale(.8)}to{opacity:.9;transform:scale(1.2)}}
+
+/* CURSOR */
+#cur{position:fixed;pointer-events:none;z-index:9999;font-size:20px;transform:translate(-50%,-50%);transition:transform .1s;filter:drop-shadow(0 0 8px #ff6bae)}
+#cur.pop{transform:translate(-50%,-50%) scale(2)}
+
+/* FLOATING PETALS */
+.petal{position:fixed;pointer-events:none;font-size:var(--s);animation:petalFloat var(--d) linear infinite;left:var(--x);top:-40px;opacity:0;z-index:1}
+@keyframes petalFloat{
+  0%{transform:translateY(0) rotate(0deg) translateX(0);opacity:0}
+  10%{opacity:.8}
+  50%{transform:translateY(50vh) rotate(180deg) translateX(var(--sw))}
+  90%{opacity:.5}
+  100%{transform:translateY(110vh) rotate(360deg) translateX(0);opacity:0}
+}
+
+/* HEART TRAIL */
+.heart-trail{position:fixed;pointer-events:none;z-index:9998;font-size:16px;animation:trailFade .8s forwards}
+@keyframes trailFade{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-40px) scale(.3)}}
+
+/* ENVELOPE */
+.scene{position:relative;z-index:10;display:flex;flex-direction:column;align-items:center;gap:0}
+
+.tap-hint{
+  color:rgba(255,200,230,.5);font-size:.85rem;font-weight:700;
+  letter-spacing:.2em;text-transform:uppercase;
+  margin-bottom:2.5rem;
+  animation:breathe 2s ease-in-out infinite;
+}
+@keyframes breathe{0%,100%{opacity:.4}50%{opacity:1}}
+
+.envelope-wrap{
+  position:relative;width:320px;height:220px;
+  cursor:pointer;
+  filter:drop-shadow(0 20px 60px rgba(255,107,174,.5));
+}
+.envelope-wrap:hover .env-body{transform:translateY(-4px)}
+.envelope-wrap:hover .flap{transform:rotateX(-40deg)}
+
+.env-body{
+  position:absolute;bottom:0;left:0;right:0;height:200px;
+  background:linear-gradient(160deg,#ff6bae,#ff3d8f,#c91072);
+  border-radius:12px 12px 20px 20px;
+  transition:transform .3s ease;
+  box-shadow:0 8px 32px rgba(201,16,114,.4);
+}
+.env-inner{
+  position:absolute;bottom:0;left:0;right:0;height:100px;
+  background:linear-gradient(to top,#a8005e,#d41280);
+  border-radius:0 0 20px 20px;
+  overflow:hidden;
+}
+.env-letter{
+  position:absolute;bottom:20px;left:50%;transform:translateX(-50%);
+  width:260px;height:160px;
+  background:#fff9fd;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Dancing Script',cursive;font-size:1.5rem;color:#ff6bae;
+  box-shadow:0 4px 20px rgba(0,0,0,.15);
+  transition:bottom .5s ease, height .5s ease, opacity .3s;
+  pointer-events:none;
+  text-align:center;padding:1rem;line-height:1.4;
+}
+.env-flap-wrap{
+  position:absolute;top:0;left:0;right:0;height:120px;
+  perspective:600px;
+  transform-origin:top;
+}
+.flap{
+  width:0;height:0;
+  border-left:160px solid transparent;
+  border-right:160px solid transparent;
+  border-top:120px solid #ff3d8f;
+  transform-origin:top center;
+  transition:transform .6s cubic-bezier(.4,0,.2,1);
+  filter:drop-shadow(0 6px 12px rgba(0,0,0,.2));
+}
+
+/* OPENED STATE */
+.envelope-wrap.opened .flap{transform:rotateX(-180deg)}
+.envelope-wrap.opened .env-letter{
+  bottom:calc(100% - 40px);
+  height:180px;
+  animation:letterRise .8s .3s both;
+}
+@keyframes letterRise{
+  from{bottom:20px;opacity:0}
+  to{bottom:calc(100% - 20px);opacity:1}
+}
+
+/* CTA BUTTON */
+.cta-btn{
+  margin-top:3rem;
+  padding:.9rem 3rem;
+  border-radius:100px;
+  border:none;
+  background:linear-gradient(135deg,#ff6bae,#ff1493,#c91072);
+  color:#fff;font-family:'Nunito',sans-serif;font-weight:800;
+  font-size:1.1rem;cursor:pointer;
+  box-shadow:0 8px 30px rgba(255,20,147,.5);
+  letter-spacing:.05em;
+  opacity:0;transform:translateY(20px);
+  transition:opacity .5s, transform .5s, box-shadow .2s, scale .15s;
+  position:relative;overflow:hidden;
+}
+.cta-btn.show{opacity:1;transform:translateY(0)}
+.cta-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.3),transparent);opacity:0;transition:opacity .2s}
+.cta-btn:hover{box-shadow:0 14px 40px rgba(255,20,147,.6);scale:1.05}
+.cta-btn:hover::before{opacity:1}
+.cta-btn:active{scale:.97}
+
+/* TITLE */
+.page-title{
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(1.8rem,6vw,2.8rem);
+  color:#fff;
+  text-shadow:0 0 40px rgba(255,107,174,.8),0 0 80px rgba(255,107,174,.4);
+  margin-bottom:2.5rem;
+  text-align:center;
+  opacity:0;animation:titleIn 1s .5s both;
+  line-height:1.2;
+}
+@keyframes titleIn{from{opacity:0;transform:translateY(-30px) scale(.9)}to{opacity:1;transform:none}}
+
+/* BURST HEARTS */
+.burst{position:fixed;pointer-events:none;z-index:9997;font-size:var(--s);
+  animation:burstAnim var(--d) ease-out forwards}
+@keyframes burstAnim{
+  0%{transform:translate(0,0) scale(1) rotate(0deg);opacity:1}
+  100%{transform:translate(var(--tx),var(--ty)) scale(.2) rotate(var(--r));opacity:0}
+}
+
+/* PAGE TRANSITION */
+.page-out{animation:pageOut .7s forwards}
+@keyframes pageOut{to{opacity:0;transform:scale(1.08)}}
+
+/* MUSIC PLAYER */
+.music-player{
+  position:fixed;
+  top:20px;right:20px;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  gap:.8rem;
+  background:rgba(255,255,255,.1);
+  border:1.5px solid rgba(255,107,174,.4);
+  border-radius:100px;
+  padding:.5rem 1rem .5rem .5rem;
+  backdrop-filter:blur(12px);
+  cursor:pointer;
+  transition:all .3s;
+  animation:slideIn .8s .6s both;
+}
+@keyframes slideIn{from{opacity:0;transform:translateX(100px)}to{opacity:1;transform:translateX(0)}}
+.music-player:hover{background:rgba(255,255,255,.15);border-color:rgba(255,107,174,.6);transform:scale(1.05)}
+
+.play-icon{
+  width:36px;height:36px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#ff6bae,#c91072);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:.9rem;
+  box-shadow:0 4px 12px rgba(255,107,174,.5);
+  transition:transform .2s;
+}
+.music-player:hover .play-icon{transform:rotate(360deg)}
+
+.song-text{
+  color:#fff;
+  font-size:.8rem;
+  font-weight:700;
+  letter-spacing:.03em;
+  line-height:1.2;
+}
+.song-text span{display:block;font-size:.65rem;color:rgba(255,200,230,.6);font-weight:600;letter-spacing:.05em}
+
+/* PHOTO FRAME */
+.photo-frame-wrap{
+  position:fixed;
+  top:20px;left:20px;
+  z-index:9999;
+  animation:slideInLeft .8s .8s both;
+}
+@keyframes slideInLeft{from{opacity:0;transform:translateX(-100px)}to{opacity:1;transform:translateX(0)}}
+
+.photo-frame{
+  width:100px;height:100px;
+  border-radius:20px;
+  background:linear-gradient(135deg,#ff6bae,#ff3d8f);
+  padding:4px;
+  box-shadow:0 8px 28px rgba(255,107,174,.4);
+  cursor:pointer;
+  transition:transform .3s,box-shadow .3s;
+  position:relative;
+  overflow:hidden;
+}
+.photo-frame:hover{transform:rotate(-5deg) scale(1.1);box-shadow:0 12px 40px rgba(255,107,174,.6)}
+
+.photo-inner{
+  width:100%;height:100%;
+  border-radius:17px;
+  background:linear-gradient(135deg,#ffd0e0,#ffe8f5);
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;
+  font-size:2.5rem;
+  overflow:hidden;
+  position:relative;
+}
+.photo-inner img{
+  width:100%;height:100%;
+  object-fit:cover;
+  position:absolute;
+  inset:0;
+}
+.photo-placeholder{
+  text-align:center;
+  font-size:.65rem;
+  color:#ff6bae;
+  font-weight:700;
+  padding:.5rem;
+  line-height:1.2;
+  position:relative;
+  z-index:1;
+}
+
+/* Heart particles from photo */
+.photo-particle{
+  position:absolute;
+  font-size:1rem;
+  pointer-events:none;
+  animation:photoFloat 2s ease-out forwards;
+}
+@keyframes photoFloat{
+  0%{transform:translate(0,0) scale(1);opacity:1}
+  100%{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}
+}
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div id="cur">🌸</div>
+
+<!-- Floating petals background -->
+<div id="petals"></div>
+
+<!-- MUSIC PLAYER -->
+<div class="music-player" id="musicPlayer" onclick="toggleMusic(event)">
+  <div class="play-icon" id="playIcon">▶</div>
+  <div class="song-text">
+    <div>Song for you🎵</div>
+    <span>Click to play</span>
+  </div>
+</div>
+
+<!-- PHOTO FRAME -->
+<div class="photo-frame-wrap" onclick="photoClick()">
+  <div class="photo-frame">
+    <div class="photo-inner" id="photoInner">
+      <img src="narmatha.png" alt="Her"> 
+    </div>
+  </div>
+</div>
+
+<!-- AUDIO -->
+<audio id="song" loop>
+  <source src="Padapadakum Kannala Ringtone Download - MobCup.Com.Co.mp3" type="audio/mpeg">
+</audio>
+
+<div class="scene">
+  <p class="tap-hint">✨ something magical is waiting ✨</p>
+
+  <!-- ✏️ EDIT: Change name here -->
+  <h1 class="page-title">A little surprise<br>just for you, <em>Narmatha</em> 💖</h1>
+
+  <div class="envelope-wrap" id="env" onclick="openEnvelope()">
+    <div class="env-body">
+      <div class="env-inner"></div>
+      <div class="env-letter" id="letterCard">
+        🎀 Happy Birthday<br>My Dearest Friend 🎀
+      </div>
+    </div>
+    <div class="env-flap-wrap">
+      <div class="flap" id="flap"></div>
+    </div>
+  </div>
+
+  <button class="cta-btn" id="ctaBtn" onclick="goNext()">
+    🎀 Open Your Surprise →
+  </button>
+</div>
+
+<script>
+// ── STAR FIELD ──
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+canvas.width = innerWidth; canvas.height = innerHeight;
+window.addEventListener('resize',()=>{canvas.width=innerWidth;canvas.height=innerHeight;drawStars()});
+const starData = Array.from({length:200},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.8+.3,a:Math.random(),da:Math.random()*.02+.005}));
+function drawStars(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  // gradient bg
+  const g=ctx.createRadialGradient(innerWidth/2,innerHeight/2,0,innerWidth/2,innerHeight/2,innerWidth*.8);
+  g.addColorStop(0,'#2d0040');g.addColorStop(1,'#0d0015');
+  ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height);
+  starData.forEach(s=>{
+    s.a+=s.da;if(s.a>1||s.a<0)s.da*=-1;
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,200,230,${s.a})`;ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+// ── FLOATING PETALS ──
+const symbols=['🌸','🌺','🌷','💗','💕','✨','⭐','🌟','💫','🩷'];
+const petalCont=document.getElementById('petals');
+for(let i=0;i<20;i++){
+  const p=document.createElement('div');p.className='petal';
+  const sw=(Math.random()*100-50)+'px';
+  p.style.cssText=`--s:${Math.random()*1.2+.7}rem;--d:${6+Math.random()*10}s;--x:${Math.random()*100}%;--sw:${sw};animation-delay:${-Math.random()*12}s`;
+  p.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+  petalCont.appendChild(p);
+}
+
+// ── CURSOR ──
+const cur=document.getElementById('cur');
+const trailSymbols=['💗','💖','🩷','💕','✨','🌸'];
+let lastTrail=0;
+document.addEventListener('mousemove',e=>{
+  cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';
+  if(Date.now()-lastTrail>80){
+    lastTrail=Date.now();
+    const t=document.createElement('div');t.className='heart-trail';
+    t.textContent=trailSymbols[Math.floor(Math.random()*trailSymbols.length)];
+    t.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;position:fixed;pointer-events:none;z-index:9998;font-size:14px`;
+    document.body.appendChild(t);setTimeout(()=>t.remove(),800);
+  }
+});
+document.addEventListener('mousedown',()=>cur.classList.add('pop'));
+document.addEventListener('mouseup',()=>cur.classList.remove('pop'));
+
+// ── ENVELOPE OPEN ──
+let opened=false;
+function openEnvelope(){
+  if(opened)return;opened=true;
+  document.getElementById('env').classList.add('opened');
+  burstHearts(document.getElementById('env'));
+  setTimeout(()=>{
+    const btn=document.getElementById('ctaBtn');
+    btn.classList.add('show');
+  },1000);
+}
+
+function burstHearts(el){
+  const r=el.getBoundingClientRect();
+  const cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const emojis=['💖','💗','💝','🌸','✨','💕','🌺','⭐','💫'];
+  for(let i=0;i<22;i++){
+    const d=document.createElement('div');d.className='burst';
+    const angle=Math.random()*Math.PI*2;
+    const dist=80+Math.random()*200;
+    d.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    d.style.cssText=`position:fixed;left:${cx}px;top:${cy}px;--s:${Math.random()*18+12}px;--d:${.8+Math.random()*.8}s;--tx:${Math.cos(angle)*dist}px;--ty:${Math.sin(angle)*dist}px;--r:${Math.random()*720-360}deg`;
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(),(1+Math.random()*.8)*1000+100);
+  }
+}
+
+document.addEventListener('click',e=>{
+  if(e.target.id==='env'||e.target.closest('#env'))return;
+  burstHearts({getBoundingClientRect:()=>({left:e.clientX,top:e.clientY,width:0,height:0})});
+});
+
+function goNext(){
+  document.body.classList.add('page-out');
+  setTimeout(()=>window.location.href='page2.html',700);
+}
+
+const song = document.getElementById('song');
+const playIcon = document.getElementById('playIcon');
+
+song.volume = 0.7;
+
+// Restore previous time
+if(localStorage.getItem("songTime")){
+  song.currentTime = localStorage.getItem("songTime");
+}
+
+// Restore play state
+if(localStorage.getItem("isPlaying") === "true"){
+  song.play().then(()=>{
+    playIcon.textContent = "⏸";
+    document.querySelector('.song-text span').textContent = "Now playing...";
+  }).catch(()=>{});
+}
+
+function toggleMusic(event){
+  event.stopPropagation();
+
+  if(song.paused){
+    song.play().then(()=>{
+      playIcon.textContent = "⏸";
+      document.querySelector('.song-text span').textContent = "Now playing...";
+      localStorage.setItem("isPlaying", "true");
+    });
+  } else {
+    song.pause();
+    playIcon.textContent = "▶";
+    document.querySelector('.song-text span').textContent = "Click to play";
+    localStorage.setItem("isPlaying", "false");
+  }
+}
+
+// Save time every second
+setInterval(()=>{
+  if(!song.paused){
+    localStorage.setItem("songTime", song.currentTime);
+  }
+},1000);
+
+// Ensure song keeps looping
+song.addEventListener('ended', function() {
+  this.currentTime = 0;
+  this.play();
+});
+
+// Try autoplay immediately when page loads
+
+
+// Also try after short delay if first attempt failed
+setTimeout(()=>{
+  if(!playing){
+    song.play().then(()=>{        
+      playing = true;
+      playIcon.textContent = '⏸';
+      document.querySelector('.song-text span').textContent = 'Now playing...';
+    }).catch(()=>{});
+  }
+},1500);
+
+// ── PHOTO FRAME INTERACTION ──
+function photoClick(){
+  event.stopPropagation();
+  const frame = document.querySelector('.photo-frame');
+  frame.style.transform = 'rotate(0deg) scale(1.2)';
+  setTimeout(()=>frame.style.transform='',300);
+  
+  // Burst hearts from photo
+  const rect = frame.getBoundingClientRect();
+  const cx = rect.left + rect.width/2;
+  const cy = rect.top + rect.height/2;
+  const emojis = ['💖','💗','🌸','✨','💕','🩷'];
+  for(let i=0;i<12;i++){
+    const p = document.createElement('div');
+    p.className = 'photo-particle';
+    p.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    const angle = (Math.PI*2/12)*i;
+    const dist = 60+Math.random()*40;
+    p.style.cssText = `left:${cx}px;top:${cy}px;--x:${Math.cos(angle)*dist}px;--y:${Math.sin(angle)*dist}px;position:fixed`;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),2000);
+  }
+}
+</script>
+</body>
+</html>
